@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'detail_screen.dart';
 
 class HabitTrackerScreen extends StatefulWidget {
   final String username;
@@ -9,26 +10,33 @@ class HabitTrackerScreen extends StatefulWidget {
   });
 
   @override
-  State<HabitTrackerScreen> createState() => _HabitTrackerScreenState();
+  State<HabitTrackerScreen> createState() =>
+      _HabitTrackerScreenState();
 }
 
-class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
+class _HabitTrackerScreenState
+    extends State<HabitTrackerScreen> {
   Map<String, String> selectedHabitsMap = {};
+
   Map<String, String> completedHabitsMap = {};
+
   String name = '';
 
   @override
   void initState() {
     super.initState();
 
-    setState(() {
-      name = widget.username;
-    });
+    name = widget.username;
+
+    selectedHabitsMap = {
+      'Workout': '#42A5F5',
+      'Meditate': '#66BB6A',
+      'Read Book': '#FFA726',
+      'Drink Water': '#EF5350',
+    };
   }
 
-  Future<void> _saveHabits() async {
-    // save habits to preferences in future lab
-  }
+  Future<void> _saveHabits() async {}
 
   Color _getColorFromHex(String hexColor) {
     hexColor = hexColor.replaceAll('#', '');
@@ -47,12 +55,25 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
     String? colorHex = habitsMap[habit];
 
     if (colorHex != null) {
-      try {
-        return _getColorFromHex(colorHex);
-      } catch (_) {}
+      return _getColorFromHex(colorHex);
     }
 
     return Colors.blue;
+  }
+
+  void _openDetailScreen(String habit) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DetailScreen(
+          item: {
+            'title': habit,
+            'description':
+                'This habit helps improve your productivity, consistency and wellbeing. Complete it daily to build a stronger routine.',
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -61,14 +82,11 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
       appBar: AppBar(
         backgroundColor: Colors.blue.shade700,
         title: Text(
-          name.isNotEmpty ? name : 'Loading...',
+          name,
           style: const TextStyle(
-            fontSize: 24,
             color: Colors.white,
-            fontWeight: FontWeight.bold,
           ),
         ),
-        automaticallyImplyLeading: true,
       ),
       body: Column(
         children: [
@@ -83,81 +101,84 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
             ),
           ),
 
-          selectedHabitsMap.isEmpty
-              ? const Expanded(
-                  child: Center(
-                    child: Text(
-                      'Use the + button to create some habits!',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.grey,
-                      ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount:
+                  selectedHabitsMap.length,
+              itemBuilder: (context, index) {
+                String habit =
+                    selectedHabitsMap.keys
+                        .elementAt(index);
+
+                Color habitColor =
+                    _getHabitColor(
+                  habit,
+                  selectedHabitsMap,
+                );
+
+                return Dismissible(
+                  key: Key(habit),
+                  direction:
+                      DismissDirection
+                          .endToStart,
+                  onDismissed: (direction) {
+                    setState(() {
+                      String color =
+                          selectedHabitsMap
+                              .remove(habit)!;
+
+                      completedHabitsMap[
+                          habit] = color;
+
+                      _saveHabits();
+                    });
+                  },
+                  background: Container(
+                    color: Colors.green,
+                    alignment:
+                        Alignment.centerRight,
+                    padding:
+                        const EdgeInsets
+                            .symmetric(
+                      horizontal: 20,
+                    ),
+                    child: const Row(
+                      mainAxisAlignment:
+                          MainAxisAlignment
+                              .end,
+                      children: [
+                        Text(
+                          'Complete',
+                          style: TextStyle(
+                            color:
+                                Colors.white,
+                          ),
+                        ),
+                        SizedBox(width: 10),
+                        Icon(
+                          Icons.check,
+                          color:
+                              Colors.white,
+                        ),
+                      ],
                     ),
                   ),
-                )
-              : Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: selectedHabitsMap.length,
-                    itemBuilder: (context, index) {
-                      String habit =
-                          selectedHabitsMap.keys.elementAt(index);
-
-                      Color habitColor =
-                          _getHabitColor(
+                  child: GestureDetector(
+                    onTap: () {
+                      _openDetailScreen(
                         habit,
-                        selectedHabitsMap,
-                      );
-
-                      return Dismissible(
-                        key: Key(habit),
-                        direction:
-                            DismissDirection.endToStart,
-                        onDismissed: (direction) {
-                          setState(() {
-                            String color =
-                                selectedHabitsMap.remove(habit)!;
-
-                            completedHabitsMap[habit] =
-                                color;
-
-                            _saveHabits();
-                          });
-                        },
-                        background: Container(
-                          color: Colors.green,
-                          alignment:
-                              Alignment.centerRight,
-                          padding:
-                              const EdgeInsets.symmetric(
-                            horizontal: 20,
-                          ),
-                          child: const Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.end,
-                            children: [
-                              Text(
-                                'Swipe to Complete',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                ),
-                              ),
-                              SizedBox(width: 10),
-                              Icon(
-                                Icons.check,
-                                color: Colors.white,
-                              ),
-                            ],
-                          ),
-                        ),
-                        child: _buildHabitCard(
-                          habit,
-                          habitColor,
-                        ),
                       );
                     },
+                    child: _buildHabitCard(
+                      habit,
+                      habitColor,
+                    ),
                   ),
-                ),
+                );
+              },
+            ),
+          ),
 
           const Divider(),
 
@@ -166,83 +187,45 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
             child: Text(
               'Done ✅🎉',
               style: TextStyle(
+                fontWeight:
+                    FontWeight.bold,
                 fontSize: 18,
-                fontWeight: FontWeight.bold,
               ),
             ),
           ),
 
           completedHabitsMap.isEmpty
               ? const Padding(
-                  padding: EdgeInsets.all(16),
+                  padding:
+                      EdgeInsets.all(16),
                   child: Text(
-                    'Swipe right on an activity to mark as done.',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey,
-                    ),
+                    'Swipe on a habit to mark it complete.',
                   ),
                 )
               : Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: completedHabitsMap.length,
-                    itemBuilder: (context, index) {
+                  child:
+                      ListView.builder(
+                    itemCount:
+                        completedHabitsMap
+                            .length,
+                    itemBuilder:
+                        (context, index) {
                       String habit =
-                          completedHabitsMap.keys
-                              .elementAt(index);
+                          completedHabitsMap
+                              .keys
+                              .elementAt(
+                                  index);
 
-                      Color habitColor =
-                          _getHabitColor(
-                        habit,
-                        completedHabitsMap,
-                      );
-
-                      return Dismissible(
-                        key: Key(habit),
-                        direction:
-                            DismissDirection.startToEnd,
-                        onDismissed: (direction) {
-                          setState(() {
-                            String color =
-                                completedHabitsMap
-                                    .remove(habit)!;
-
-                            selectedHabitsMap[habit] =
-                                color;
-
-                            _saveHabits();
-                          });
-                        },
-                        background: Container(
-                          color: Colors.red,
-                          alignment:
-                              Alignment.centerLeft,
-                          padding:
-                              const EdgeInsets.symmetric(
-                            horizontal: 20,
-                          ),
-                          child: const Row(
-                            children: [
-                              Icon(
-                                Icons.undo,
-                                color: Colors.white,
-                              ),
-                              SizedBox(width: 10),
-                              Text(
-                                'Swipe to Undo',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
+                      return ListTile(
+                        leading:
+                            const Icon(
+                          Icons
+                              .check_circle,
+                          color:
+                              Colors.green,
                         ),
-                        child: _buildHabitCard(
-                          habit,
-                          habitColor,
-                          isCompleted: true,
-                        ),
+                        title:
+                            Text(habit),
                       );
                     },
                   ),
@@ -250,46 +233,44 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
         ],
       ),
       floatingActionButton:
-          selectedHabitsMap.isEmpty
-              ? FloatingActionButton(
-                  onPressed: () {},
-                  backgroundColor:
-                      Colors.blue.shade700,
-                  tooltip: 'Add Habits',
-                  child: const Icon(Icons.add),
-                )
-              : null,
+          FloatingActionButton(
+        backgroundColor:
+            Colors.blue.shade700,
+        onPressed: () {},
+        child: const Icon(Icons.add),
+      ),
     );
   }
 
   Widget _buildHabitCard(
     String title,
-    Color color, {
-    bool isCompleted = false,
-  }) {
+    Color color,
+  ) {
     return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
-      ),
       color: color,
+      shape:
+          RoundedRectangleBorder(
+        borderRadius:
+            BorderRadius.circular(
+          15,
+        ),
+      ),
       child: SizedBox(
         height: 60,
         child: ListTile(
           title: Text(
-            title.toUpperCase(),
-            style: const TextStyle(
+            title,
+            style:
+                const TextStyle(
               color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
+              fontWeight:
+                  FontWeight.bold,
             ),
           ),
-          trailing: isCompleted
-              ? const Icon(
-                  Icons.check_circle,
-                  color: Colors.green,
-                  size: 28,
-                )
-              : null,
+          trailing: const Icon(
+            Icons.arrow_forward_ios,
+            color: Colors.white,
+          ),
         ),
       ),
     );
