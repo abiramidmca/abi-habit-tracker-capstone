@@ -1,16 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'register_screen.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
+
 class _LoginScreenState extends State<LoginScreen> {
-  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  void _login() {
-    print("login logic here");
+
+  bool validateForm() {
+    String email = _emailController.text.trim();
+    String password = _passwordController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
+      return false;
+    }
+
+    if (!email.contains('@')) {
+      return false;
+    }
+
+    return true;
   }
+
+  Future<void> authenticateUser() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    String? storedEmail = prefs.getString('email');
+    String? storedPassword = prefs.getString('password');
+
+    if (_emailController.text.trim() == storedEmail &&
+        _passwordController.text == storedPassword) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Login Successful'),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Invalid email or password'),
+        ),
+      );
+    }
+  }
+
+  void handleLogin() {
+    if (validateForm()) {
+      authenticateUser();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter valid email and password'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -28,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               children: [
                 const Text(
-                  "Habitt",
+                  'Habitt',
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
@@ -43,10 +94,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(30),
                   ),
                   child: TextField(
-                    controller: _usernameController,
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.email),
-                      hintText: "Enter Username",
+                      hintText: 'Enter Email',
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 20,
@@ -68,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     obscureText: true,
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.lock),
-                      hintText: "Enter Password",
+                      hintText: 'Enter Password',
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 20,
@@ -80,47 +132,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 20),
 
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {},
-                    child: const Text(
-                      "Forgot password?",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
                 ElevatedButton(
-                  onPressed: _login,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.shade600,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 80,
-                      vertical: 15,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                  ),
-                  child: const Text(
-                    "Log in",
-                    style: TextStyle(color: Colors.white),
-                  ),
+                  onPressed: handleLogin,
+                  child: const Text('Login'),
                 ),
 
                 const SizedBox(height: 20),
 
-                const Text(
-                  "or",
-                  style: TextStyle(color: Colors.white70),
-                ),
-
-                const SizedBox(height: 10),
-
-                OutlinedButton(
+                TextButton(
                   onPressed: () {
                     Navigator.push(
                       context,
@@ -129,11 +148,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     );
                   },
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.white),
-                  ),
                   child: const Text(
-                    "Sign up",
+                    "Don't have an account? Sign Up",
                     style: TextStyle(color: Colors.white),
                   ),
                 ),
