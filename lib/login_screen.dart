@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'habit_tracker_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -10,53 +11,29 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  bool validateForm() {
-    String email = _emailController.text.trim();
-    String password = _passwordController.text.trim();
+  final String defaultUsername = 'testuser';
+  final String defaultPassword = 'password123';
 
-    if (email.isEmpty || password.isEmpty) {
-      return false;
-    }
+  void _login() {
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text.trim();
 
-    if (!email.contains('@')) {
-      return false;
-    }
-
-    return true;
-  }
-
-  Future<void> authenticateUser() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-
-    String? storedEmail = prefs.getString('email');
-    String? storedPassword = prefs.getString('password');
-
-    if (_emailController.text.trim() == storedEmail &&
-        _passwordController.text == storedPassword) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Login Successful'),
+    if (username == defaultUsername &&
+        password == defaultPassword) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              HabitTrackerScreen(username: username),
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Invalid email or password'),
-        ),
-      );
-    }
-  }
-
-  void handleLogin() {
-    if (validateForm()) {
-      authenticateUser();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter valid email and password'),
+          content: Text('Invalid username or password'),
         ),
       );
     }
@@ -68,7 +45,10 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Colors.blue.shade700, Colors.blue.shade900],
+            colors: [
+              Colors.blue.shade700,
+              Colors.blue.shade900,
+            ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -86,21 +66,26 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: Colors.white,
                   ),
                 ),
+
                 const SizedBox(height: 30),
 
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
+                    borderRadius:
+                        BorderRadius.circular(30),
                   ),
                   child: TextField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.email),
-                      hintText: 'Enter Email',
+                    controller: _usernameController,
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(
+                        Icons.person,
+                        color: Colors.blue.shade700,
+                      ),
+                      hintText: 'Enter Username',
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(
+                      contentPadding:
+                          const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 15,
                       ),
@@ -113,16 +98,21 @@ class _LoginScreenState extends State<LoginScreen> {
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
+                    borderRadius:
+                        BorderRadius.circular(30),
                   ),
                   child: TextField(
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.lock),
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(
+                        Icons.lock,
+                        color: Colors.blue.shade700,
+                      ),
                       hintText: 'Enter Password',
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(
+                      contentPadding:
+                          const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 15,
                       ),
@@ -133,24 +123,41 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 20),
 
                 ElevatedButton(
-                  onPressed: handleLogin,
-                  child: const Text('Login'),
+                  onPressed: _login,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        Colors.blue.shade600,
+                  ),
+                  child: const Text(
+                    'Log In',
+                    style: TextStyle(
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
 
                 const SizedBox(height: 20),
 
-                TextButton(
+                OutlinedButton(
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const RegisterScreen(),
+                        builder: (context) =>
+                            const RegisterScreen(),
                       ),
                     );
                   },
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(
+                      color: Colors.white,
+                    ),
+                  ),
                   child: const Text(
-                    "Don't have an account? Sign Up",
-                    style: TextStyle(color: Colors.white),
+                    'Sign Up',
+                    style: TextStyle(
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],
