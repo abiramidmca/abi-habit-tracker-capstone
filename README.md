@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # habit_tracker
 
 A new Flutter project.
@@ -14,3 +15,6 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+=======
+# abi-habit-tracker-capstone
+>>>>>>> 257df52ff1e4646920e527bfafc240ce924c08d0
